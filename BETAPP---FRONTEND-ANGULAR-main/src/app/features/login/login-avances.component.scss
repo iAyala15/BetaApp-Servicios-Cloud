@@ -1,0 +1,279 @@
+// Carrusel de reportes del login.
+//
+// El papel del reporte usa los colores propios de cada reporte (--c principal,
+// --s suave, definidos por slide) porque es una réplica del formato real; los
+// controles de abajo sí usan las variables del tema (--banda-texto).
+//
+// Todo el tamaño del reporte va en unidades de contenedor (cqw): el reporte
+// entero escala junto con el ancho disponible y conserva sus proporciones.
+
+:host {
+  display: block;
+}
+
+.carrusel {
+  position: relative;
+  // El alto disponible limita el ancho (el reporte es 1.3 veces más ancho que alto),
+  // así no hace falta desplazar la página en laptops de poca altura.
+  width: min(100%, calc((100dvh - 340px) * 1.3));
+  min-width: 360px;
+}
+
+// ── Vista deslizante ───────────────────────────────────────────────────────
+.vista {
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 32px rgb(0 0 0 / 0.28);
+}
+
+.pista {
+  display: flex;
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+.slide {
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1.3;
+  container-type: inline-size;
+  background: #fff;
+  color: #1c1c1c;
+}
+
+.papel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 2.2cqw 2.6cqw;
+  font-size: 1.9cqw;
+  line-height: 1.25;
+}
+
+// ── Cabecera: logo, título, producto ───────────────────────────────────────
+.cab {
+  display: grid;
+  grid-template-columns: 17cqw 1fr 17cqw;
+  align-items: center;
+  gap: 1.5cqw;
+}
+
+.cab__logo {
+  width: 15cqw;
+  height: auto;
+}
+
+.cab__titulo {
+  margin: 0;
+  font: 800 3.1cqw/1.15 var(--font-sans);
+  text-align: center;
+}
+
+.cab__imagen {
+  display: flex;
+  justify-content: flex-end;
+
+  img {
+    width: 11cqw;
+    height: auto;
+  }
+}
+
+// ── Fecha y resumen ────────────────────────────────────────────────────────
+.meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2cqw;
+  margin-top: 1.2cqw;
+}
+
+.meta__fecha {
+  margin: 0.6cqw 0 0;
+  font-size: 1.8cqw;
+
+  span {
+    margin-right: 0.8cqw;
+  }
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.55cqw 0.55cqw;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, #fff);
+  text-align: center;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+th {
+  font-weight: 800;
+}
+
+.resumen {
+  min-width: 40cqw;
+  font-size: 1.75cqw;
+
+  thead th {
+    border-color: var(--c);
+    background: var(--c);
+    color: #fff;
+  }
+
+  tbody th {
+    text-align: left;
+  }
+
+  .fuerte th,
+  .fuerte td {
+    border-color: var(--c);
+    background: var(--c);
+    color: #fff;
+    font-weight: 800;
+  }
+}
+
+// ── Tabla principal ────────────────────────────────────────────────────────
+.tabla {
+  width: 100%;
+  margin-top: 1.6cqw;
+  font-size: 1.65cqw;
+
+  thead th {
+    padding: 0.9cqw 0.5cqw;
+    border-color: var(--c);
+    background: var(--c);
+    color: #fff;
+    font-size: 1.55cqw;
+    letter-spacing: 0.02em;
+  }
+
+  tbody td {
+    background: var(--s);
+  }
+
+  .izq {
+    text-align: left;
+    white-space: normal;
+  }
+
+  .pausa td {
+    padding: 0.6cqw;
+    background: #fff;
+    font-size: 2cqw;
+    font-weight: 800;
+  }
+}
+
+// ── Totales ────────────────────────────────────────────────────────────────
+.pie {
+  margin-top: 1.2cqw;
+  font-size: 1.7cqw;
+
+  th,
+  td {
+    border-color: color-mix(in srgb, var(--c) 70%, #000);
+    background: var(--c);
+    color: #fff;
+    font-weight: 800;
+  }
+
+  th {
+    min-width: 20cqw;
+  }
+
+  td {
+    min-width: 11cqw;
+  }
+}
+
+// ── Controles (usan el tema del login) ─────────────────────────────────────
+.controles {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.puntos {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+// El punto mide 12px visibles pero 24px de área táctil (padding transparente).
+.punto {
+  box-sizing: content-box;
+  width: 12px;
+  height: 12px;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--banda-texto) 45%, transparent);
+  background-clip: content-box;
+  cursor: pointer;
+  transition: width 0.25s ease;
+}
+
+.punto--activo {
+  width: 28px;
+  background-color: var(--banda-texto);
+  background-clip: content-box;
+}
+
+.control {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--banda-texto) 40%, transparent);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--banda-texto);
+  cursor: pointer;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    background: color-mix(in srgb, var(--banda-texto) 16%, transparent);
+  }
+}
+
+.control:focus-visible,
+.punto:focus-visible {
+  outline: 3px solid var(--banda-texto);
+  outline-offset: 2px;
+}
+
+.aviso {
+  margin: var(--space-2) 0 0;
+  color: var(--banda-sutil);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  text-align: center;
+}
+
+// Con "reducir movimiento" el cambio de reporte es instantáneo (sigue avanzando solo).
+@media (prefers-reduced-motion: reduce) {
+  .pista,
+  .punto {
+    transition: none;
+  }
+}

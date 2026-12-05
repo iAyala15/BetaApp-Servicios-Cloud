@@ -1,0 +1,57 @@
+name: betaapp-final
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: avance_produccion
+      POSTGRES_USER: betaapp
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Ejecuta iniciar.ps1}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    networks: [datos]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "betaapp", "-d", "avance_produccion"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  backend:
+    build: ./Project-BetaApp-main
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/avance_produccion
+      SPRING_DATASOURCE_USERNAME: betaapp
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Ejecuta iniciar.ps1}
+      JWT_SECRET: ${JWT_SECRET:?Ejecuta iniciar.ps1}
+      CORS_ALLOWED_ORIGINS: http://localhost:4200
+    networks: [web, datos]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+  frontend:
+    build:
+      context: ./BETAPP---FRONTEND-ANGULAR-main
+      args:
+        API_URL: /api
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports: ["127.0.0.1:4200:8080"]
+    networks: [web]
+    volumes:
+      - ./operacion/upstream.conf:/etc/nginx/conf.d/upstream.conf:ro
+      - ./operacion/api.inc:/etc/nginx/betaapp/api.inc:ro
+networks:
+  web: {}
+  datos:
+    internal: true
+volumes:
+  datos: {}

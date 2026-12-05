@@ -1,0 +1,317 @@
+.spacer {
+  flex: 1 1 auto;
+}
+
+.contenido {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.seccion {
+  margin-bottom: 16px;
+}
+
+.aviso-sin-ingreso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--warning-soft);
+  color: var(--on-warning-soft);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.aviso-revision {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--danger-soft);
+  color: var(--on-danger-soft);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.fila-horario {
+  display: flex;
+  gap: var(--space-4);
+
+  mat-form-field {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+// ---- Carrusel de tarjetas: una por maquina ----
+// En celular se desliza de lado y cada tarjeta "se pega" al centro; en PC todas se ven juntas.
+.nav-maquinas {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+  scrollbar-width: none;
+}
+
+.chip-maquina {
+  flex: 0 0 auto;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+
+  &.activa {
+    background: var(--mat-sys-primary, #1b5e20);
+    color: var(--mat-sys-on-primary, #fff);
+    border-color: transparent;
+    font-weight: 700;
+  }
+}
+
+.carrusel {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 2px var(--space-3);
+}
+
+.tarjeta-maquina {
+  flex: 0 0 88%;
+  scroll-snap-align: center;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg, 16px);
+  background: var(--surface-sunken, transparent);
+
+  &.activa {
+    border-color: var(--mat-sys-primary, #1b5e20);
+  }
+}
+
+.cabecera-tarjeta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+
+  h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .elegir-maquina {
+    width: 100%;
+  }
+}
+
+.total-tarjeta {
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+}
+
+.fila-tarjeta {
+  border-top: 1px solid var(--hairline);
+  padding-top: var(--space-2);
+
+  &:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+.titulo-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.rejilla-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+
+  mat-form-field,
+  .campo-rendimiento {
+    min-width: 0;
+  }
+
+  .ancho-completo {
+    grid-column: 1 / -1;
+  }
+}
+
+.agregar-en-tarjeta {
+  align-self: flex-start;
+}
+
+.tarjeta-nueva {
+  flex: 0 0 60%;
+  scroll-snap-align: center;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 2px dashed var(--hairline);
+  border-radius: var(--radius-lg, 16px);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .carrusel {
+    flex-wrap: wrap;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .tarjeta-maquina {
+    flex: 1 1 380px;
+    max-width: calc(50% - 6px);
+  }
+
+  .tarjeta-nueva {
+    flex: 1 1 380px;
+    max-width: calc(50% - 6px);
+  }
+
+  .nav-maquinas {
+    display: none;
+  }
+}
+
+.campo-rendimiento {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 var(--space-2);
+
+  .rend-etiqueta {
+    color: var(--ink-muted);
+    font-size: 0.8125rem;
+  }
+
+  strong {
+    font-size: 1.125rem;
+    color: var(--ink);
+  }
+}
+
+.fila-supervisor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.nombre-maquina {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.campo-supervisor {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.campo-observacion-maquina {
+  flex: 2 1 260px;
+  min-width: 0;
+
+  mat-form-field { width: 100%; }
+}
+
+.barra-almuerzo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.aviso-supervisor {
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.acciones-finales {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-6);
+
+  button {
+    width: 100%;
+  }
+}
+
+@media (min-width: 600px) {
+  .acciones-finales {
+    flex-direction: row;
+    justify-content: flex-end;
+
+    button {
+      width: auto;
+    }
+  }
+}
+
+
+// Avisos de consistencia en vivo (no bloquean el guardado).
+.avisos-vid {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--warning-soft);
+  color: var(--on-warning-soft);
+  font-size: 0.9rem;
+
+  ul {
+    margin: 0;
+    padding-left: var(--space-4);
+  }
+}
+
+.campo-mismo-equipo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  color: var(--ink-muted, #5b6770);
+  font-size: 0.875rem;
+}

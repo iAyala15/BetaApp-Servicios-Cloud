@@ -1,0 +1,146 @@
+<mat-toolbar color="primary">
+  <button mat-icon-button (click)="volver()">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <span>Proceso del día</span>
+</mat-toolbar>
+
+<div class="contenido">
+  @if (buscandoProceso()) {
+    <app-loading-spinner mensaje="Buscando proceso..." />
+  } @else if (!proceso() && !esModoDirecto) {
+    <div class="sin-proceso">
+      <p>Todavía no se ha abierto el proceso de hoy para esta campaña.</p>
+      @if (auth.tiene('PROCESOS_CREAR')) {
+        <button mat-flat-button color="primary" (click)="abrirProcesoDeHoy()">
+          <mat-icon>play_arrow</mat-icon>
+          Abrir proceso de hoy
+        </button>
+      }
+    </div>
+  } @else if (!proceso()) {
+    <p class="vacio">No se pudo cargar este proceso.</p>
+  } @else {
+    <div class="header-proceso">
+      <h2>{{ proceso()!.campanaNombre }}@if (proceso()!.sedeNombre) { · {{ proceso()!.sedeNombre }} } - {{ proceso()!.fecha | date: 'dd/MM/yyyy' }}</h2>
+      <mat-chip [color]="proceso()!.estado === 'ABIERTO' ? 'primary' : undefined" [highlighted]="true">
+        {{ proceso()!.estado }}
+      </mat-chip>
+    </div>
+
+    <div class="acciones-header">
+      @if (auth.tiene('CORTES_CREAR')) {
+        <button mat-flat-button color="primary" (click)="nuevoCorte()" [disabled]="proceso()!.estado === 'CERRADO'">
+          <mat-icon>add</mat-icon>
+          Nuevo corte
+        </button>
+      }
+      @if (auth.tiene('MATERIA_PRIMA_VER')) {
+        <button mat-stroked-button (click)="verIngreso()">
+          <mat-icon>scale</mat-icon>
+          Ingreso de materia prima
+        </button>
+      }
+      @if (auth.tiene('REPORTE_VER')) {
+        <button mat-stroked-button (click)="verAvanceEnVivo()">
+          <mat-icon>monitoring</mat-icon>
+          Avance en vivo
+        </button>
+        <button mat-stroked-button (click)="verReporte()">
+          <mat-icon>image</mat-icon>
+          Ver reporte
+        </button>
+        <button mat-stroked-button (click)="descargarExcel()" [disabled]="descargandoExcel()">
+          <mat-icon>table_view</mat-icon>
+          {{ descargandoExcel() ? 'Generando...' : 'Descargar Excel' }}
+        </button>
+      }
+      @if (proceso()!.estado === 'ABIERTO') {
+        @if (auth.tiene('PROCESOS_CERRAR')) {
+          <button mat-stroked-button color="warn" (click)="cerrarProceso()">
+            <mat-icon>lock</mat-icon>
+            Cerrar proceso
+          </button>
+        }
+      } @else if (auth.tiene('PROCESOS_REABRIR')) {
+        <button mat-stroked-button (click)="reabrirProceso()">
+          <mat-icon>lock_open</mat-icon>
+          Reabrir proceso
+        </button>
+      }
+    </div>
+
+    @if (advertencias().length > 0) {
+      <section class="advertencias" aria-label="Advertencias de consistencia">
+        <h3><mat-icon>warning</mat-icon> Revisar antes de compartir el reporte ({{ advertencias().length }})</h3>
+        <ul>
+          @for (a of advertencias(); track $index) {
+            <li>{{ a.mensaje }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (cargando()) {
+      <app-loading-spinner mensaje="Cargando cortes..." />
+    } @else {
+      <table mat-table [dataSource]="cortes()" class="tabla tabla-apilada tabla-apilada--rejilla">
+        <ng-container matColumnDef="numeroCorte">
+          <th mat-header-cell *matHeaderCellDef>#</th>
+          <td mat-cell *matCellDef="let c" data-label="#" data-titulo="Corte">
+            @if (horaDeCorte().get(c.id) === null) {
+              <span class="almuerzo">Almuerzo</span>
+            } @else {
+              {{ horaDeCorte().get(c.id) }}
+            }
+            @if (c.pendienteSync) {
+              <span class="pendiente" title="Guardado en este dispositivo; se enviará al volver la red">Sin enviar</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="horaInicio">
+          <th mat-header-cell *matHeaderCellDef>Desde</th>
+          <td mat-cell *matCellDef="let c" data-label="Desde">{{ c.horaInicio }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="horaFin">
+          <th mat-header-cell *matHeaderCellDef>Hasta</th>
+          <td mat-cell *matCellDef="let c" data-label="Hasta">{{ c.horaFin }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="jabas">
+          <th mat-header-cell *matHeaderCellDef>Jabas</th>
+          <td mat-cell *matCellDef="let c" data-label="Jabas">{{ c.jabasTotalEfectivo }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="peso">
+          <th mat-header-cell *matHeaderCellDef>Peso (kg)</th>
+          <td mat-cell *matCellDef="let c" data-label="Peso (kg)">{{ c.pesoTotalEfectivo }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let c" [attr.data-label]="c.requiereRevision ? 'Revisión' : null" data-ancho>
+            @if (c.requiereRevision) {
+              <mat-icon title="Requiere revisión - un corte anterior fue editado o eliminado" class="alerta">warning</mat-icon>
+            }
+            @if (auth.tiene('CORTES_ELIMINAR') && proceso()!.estado === 'ABIERTO') {
+              <button mat-icon-button type="button" (click)="eliminarCorte(c, $event)"
+                      title="Eliminar corte" aria-label="Eliminar corte">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas;" (click)="verCorte(row.id)" class="fila-clickeable"></tr>
+      </table>
+
+      @if (cortes().length === 0) {
+        <p class="vacio">Aún no hay cortes registrados en este proceso.</p>
+      }
+    }
+  }
+</div>

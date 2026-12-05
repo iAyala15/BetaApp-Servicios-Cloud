@@ -1,0 +1,37 @@
+// Estilos globales de BetaApp.
+// Los tokens (colores, espaciado, fuentes) se cargan antes desde
+// src/styles/beta-tokens.css (ver "styles" en angular.json).
+@use '@angular/material' as mat;
+@use './styles/beta-material';
+@use './styles/beta-layout';
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$green-palette,
+        tertiary: mat.$violet-palette
+      ),
+      typography: (
+        plain-family: 'Atkinson Hyperlegible',
+        brand-family: 'Bricolage Grotesque',
+        bold-weight: 700,
+        medium-weight: 700,
+        regular-weight: 400
+      ),
+      density: 0
+    )
+  );
+}
+
+/* Evita que un arrastre hacia abajo en el celular recargue la pagina por accidente (pull-to-refresh). */
+html, body {
+  overscroll-behavior-y: contain;
+}
+
+/* Deja libre la esquina superior derecha de las barras de titulo para el icono de conexion
+   (app-offline-banner), asi no se encima con botones ni chips de la barra. */
+mat-toolbar.mat-toolbar-single-row {
+  padding-inline-end: 56px;
+}

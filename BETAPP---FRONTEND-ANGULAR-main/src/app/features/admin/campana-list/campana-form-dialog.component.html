@@ -1,0 +1,75 @@
+<h2 mat-dialog-title>{{ esEdicion ? 'Editar campaña' : 'Nueva campaña' }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-grid">
+    <mat-form-field appearance="outline">
+      <mat-label>Sede / planta</mat-label>
+      <mat-select formControlName="sedeId">
+        @for (sede of sedes; track sede.id) {
+          <mat-option [value]="sede.id">{{ sede.nombre }}</mat-option>
+        }
+      </mat-select>
+      @if (esEdicion) {
+        <mat-hint>Solo se puede cambiar si la campaña no tiene procesos.</mat-hint>
+      }
+      @if (form.get('sedeId')?.hasError('required') && form.get('sedeId')?.touched) {
+        <mat-error>Selecciona la sede</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Producto</mat-label>
+      <mat-select formControlName="productoId">
+        @for (producto of data.productos; track producto.id) {
+          <mat-option [value]="producto.id">{{ producto.nombre }}</mat-option>
+        }
+      </mat-select>
+      @if (form.get('productoId')?.hasError('required') && form.get('productoId')?.touched) {
+        <mat-error>Selecciona un producto</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="nombre" placeholder="Ej: Arándanos 2026" />
+      @if (form.get('nombre')?.hasError('required') && form.get('nombre')?.touched) {
+        <mat-error>El nombre es obligatorio</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Año</mat-label>
+      <input matInput type="number" formControlName="anio" />
+      @if (form.get('anio')?.hasError('required') && form.get('anio')?.touched) {
+        <mat-error>El año es obligatorio</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha inicio</mat-label>
+      <input matInput [matDatepicker]="pickerInicio" [min]="fechaMinima" formControlName="fechaInicio" placeholder="dd/mm/aaaa" />
+      <mat-datepicker-toggle matSuffix [for]="pickerInicio" />
+      <mat-datepicker #pickerInicio />
+      @if (form.get('fechaInicio')?.hasError('matDatepickerParse') || form.get('fechaInicio')?.hasError('matDatepickerMin')) {
+        <mat-error>Escribe la fecha como dd/mm/aaaa</mat-error>
+      } @else if (form.get('fechaInicio')?.hasError('required') && form.get('fechaInicio')?.touched) {
+        <mat-error>La fecha de inicio es obligatoria</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha fin (opcional)</mat-label>
+      <input matInput [matDatepicker]="pickerFin" [min]="fechaMinima" formControlName="fechaFin" placeholder="dd/mm/aaaa" />
+      <mat-datepicker-toggle matSuffix [for]="pickerFin" />
+      <mat-datepicker #pickerFin />
+      @if (form.get('fechaFin')?.invalid) {
+        <mat-error>Escribe la fecha como dd/mm/aaaa</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancelar()">Cancelar</button>
+  <button mat-flat-button color="primary" (click)="guardar()">Guardar</button>
+</mat-dialog-actions>
