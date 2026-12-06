@@ -16,8 +16,27 @@ DECLARE
     personas integer;
     variedades text[] := ARRAY['Ventura','Biloxi','Emerald','Sekoya','Legacy'];
 BEGIN
-    SELECT * INTO STRICT camp FROM campana WHERE id = 1 AND activa FOR UPDATE;
-    SELECT * INTO STRICT dia FROM proceso_diario WHERE id = 1 AND campana_id = camp.id AND estado = 'ABIERTO' FOR UPDATE;
+    IF current_setting('betaapp.campana_demo', true) = 'on' THEN
+        PERFORM pg_advisory_xact_lock(25817492);
+        INSERT INTO sede(nombre) VALUES ('Demo Railway') ON CONFLICT DO NOTHING;
+        INSERT INTO campana(producto_id, sede_id, nombre, anio, fecha_inicio)
+        SELECT p.id, s.id, 'Produccion demo Railway', extract(year FROM current_date), current_date
+        FROM producto p CROSS JOIN sede s
+        WHERE p.nombre='Arandano' AND p.activo AND s.nombre='Demo Railway' AND s.activa
+        ON CONFLICT DO NOTHING;
+        SELECT c.* INTO STRICT camp FROM campana c
+        JOIN sede s ON s.id=c.sede_id JOIN producto p ON p.id=c.producto_id
+        WHERE s.nombre='Demo Railway' AND s.activa AND p.nombre='Arandano' AND p.activo
+          AND c.nombre='Produccion demo Railway' AND c.activa FOR UPDATE OF c;
+        INSERT INTO proceso_diario(campana_id, fecha) VALUES(camp.id, camp.fecha_inicio)
+        ON CONFLICT DO NOTHING;
+        SELECT * INTO STRICT dia FROM proceso_diario WHERE campana_id=camp.id
+          AND fecha=camp.fecha_inicio AND estado='ABIERTO' FOR UPDATE;
+    ELSE
+        SELECT * INTO STRICT camp FROM campana WHERE id = 1 AND activa FOR UPDATE;
+        SELECT * INTO STRICT dia FROM proceso_diario WHERE id = 1 AND campana_id = camp.id AND estado = 'ABIERTO' FOR UPDATE;
+    END IF;
+    PERFORM set_config('betaapp.proceso_ejemplos', dia.id::text, false);
     INSERT INTO planta_proceso(sede_id,nombre) VALUES (camp.sede_id,'Planta demo') ON CONFLICT DO NOTHING;
     SELECT id INTO STRICT planta FROM planta_proceso WHERE sede_id=camp.sede_id AND lower(nombre)='planta demo' AND activa;
     FOR i IN 1..5 LOOP
@@ -53,6 +72,6 @@ SELECT c.numero_corte, c.hora_inicio, m.nombre AS maquina, k.nombre AS kato, v.n
        d.jabas, d.peso_total AS kg, d.empacadores
 FROM corte c JOIN corte_detalle d ON d.corte_id=c.id JOIN maquina m ON m.id=d.maquina_id
 JOIN maquina_kato k ON k.id=d.maquina_kato_id JOIN variedad v ON v.id=d.variedad_id
-WHERE c.proceso_diario_id=1 AND c.cliente_uuid IN
-    (SELECT md5('betaapp-local-cinco-1-'||i)::uuid FROM generate_series(1,5) i)
+WHERE c.proceso_diario_id=current_setting('betaapp.proceso_ejemplos')::bigint AND c.cliente_uuid IN
+    (SELECT md5('betaapp-local-cinco-'||c.proceso_diario_id||'-'||i)::uuid FROM generate_series(1,5) i)
 ORDER BY c.hora_inicio;
