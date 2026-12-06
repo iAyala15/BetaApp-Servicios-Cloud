@@ -6,6 +6,10 @@ spring:
   jpa:
     show-sql: true
 
+app:
+  seed:
+    mock-data: ${APP_SEED_MOCK_DATA:true}
+
 logging:
   level:
     "[pe.betaagroindustrial.avance]": DEBUG
